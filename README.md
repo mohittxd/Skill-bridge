@@ -39,14 +39,14 @@ Built with **React**, **Vite**, **FastAPI**, **SQLite**, and **Sentence Transfor
 | Database | SQLite |
 | API requests | HTTPX |
 | Authentication | Argon2 password hashing, server-side sessions, HTTP-only cookies |
-| Career matching | ESCO, Sentence Transformers (\`all-MiniLM-L6-v2\`), NumPy |
+| Career matching | ESCO, Sentence Transformers (`all-MiniLM-L6-v2`), NumPy |
 | Skill-gap reference | O*NET and local CSV catalogs |
 | Résumé parsing | pypdf, python-docx |
 | Deployment | Render (backend web service and frontend static site) |
 
 ## Project structure
 
-\`\`\`text
+```text
 Skill-bridge/
 ├── backend/
 │   ├── data/                     # Demo CSV files and locally generated catalogs
@@ -74,7 +74,7 @@ Skill-bridge/
 ├── requirements.txt              # Root Python dependency reference
 ├── render-build.sh               # Render build and ESCO catalog preparation
 └── README.md
-\`\`\`
+```
 
 ## Getting started
 
@@ -88,55 +88,55 @@ The project supports **Windows, macOS, and Linux**. Commands below are executed 
 
 ### 1. Clone the project
 
-\`\`\`bash
+```bash
 git clone https://github.com/mohittxd/Skill-bridge.git
 cd Skill-bridge
-\`\`\`
+```
 
 ### 2. Set up the backend
 
-Create a virtual environment in the \`backend\` directory:
+Create a virtual environment in the `backend` directory:
 
-\`\`\`bash
+```bash
 cd backend
 python -m venv .venv
-\`\`\`
+```
 
 Activate it:
 
 **Windows (PowerShell)**
 
-\`\`\`powershell
+```powershell
 .\.venv\Scripts\Activate.ps1
-\`\`\`
+```
 
 **macOS / Linux (bash or zsh)**
 
-\`\`\`bash
+```bash
 source .venv/bin/activate
-\`\`\`
+```
 
 Install backend dependencies:
 
-\`\`\`bash
+```bash
 python -m pip install -r requirements.txt
-\`\`\`
+```
 
-If your system uses \`python3\` or \`py\` instead of \`python\`, use that command when creating the virtual environment. After activation, \`python\` normally refers to the environment's interpreter.
+If your system uses `python3` or `py` instead of `python`, use that command when creating the virtual environment. After activation, `python` normally refers to the environment's interpreter.
 
 For an initial HR administrator account, run:
 
-\`\`\`bash
+```bash
 python setup_admin.py
-\`\`\`
+```
 
 The setup prompts for administrator credentials; no default password is included.
 
 Start the backend:
 
-\`\`\`bash
+```bash
 python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
-\`\`\`
+```
 
 The API runs at **http://127.0.0.1:8000**. Leave this terminal running.
 
@@ -144,34 +144,34 @@ The API runs at **http://127.0.0.1:8000**. Leave this terminal running.
 
 Open another terminal at the project root:
 
-\`\`\`bash
+```bash
 cd frontend
 npm install
 npm run dev
-\`\`\`
+```
 
-Open **http://localhost:5173**. The development server proxies requests beginning with \`/api\` to FastAPI.
+Open **http://localhost:5173**. The development server proxies requests beginning with `/api` to FastAPI.
 
-If the frontend is running on another port or hostname, adjust \`FRONTEND_ORIGIN\` and the Vite proxy settings as needed.
+If the frontend is running on another port or hostname, adjust `FRONTEND_ORIGIN` and the Vite proxy settings as needed.
 
 ### 4. Add career catalog data (ESCO)
 
 ESCO data is required for the **Career Recommendations** feature. It is separate from the live jobs API.
 
-From \`backend/\`, with the virtual environment activated:
+From `backend/`, with the virtual environment activated:
 
-\`\`\`bash
+```bash
 python setup_esco.py
-\`\`\`
+```
 
 This script checks the local catalog, downloads the project's configured ESCO release when needed, imports occupation–skill relationships, generates semantic embeddings, and checks readiness. It can take substantial time and memory on a first run. Restart FastAPI after completing the import.
 
 For separate preparation steps:
 
-\`\`\`bash
+```bash
 python download_esco_api.py --version 1.2.1 --destination data/esco-1.2.1
 python import_esco.py --source-dir data/esco-1.2.1 --version 1.2.1 --device cpu
-\`\`\`
+```
 
 You can also download the classification CSV package from [the official ESCO website](https://esco.ec.europa.eu/en/use-esco/download). The reference catalog contains **3,039 occupations**, **14,579 skills**, and **126,051 occupation–skill relationships**, with **17,618 cached embeddings**.
 
@@ -181,13 +181,13 @@ The project uses the local ESCO catalog for recommendations, not live vacancy da
 
 O*NET powers the separate occupation-level skill-gap workflow.
 
-From \`backend/\`:
+From `backend/`:
 
-\`\`\`bash
+```bash
 python import_onet.py
-\`\`\`
+```
 
-The importer supports downloaded CSV files via its \`--source-dir\` option. See [O*NET database downloads](https://www.onetcenter.org/database.html) for the official source.
+The importer supports downloaded CSV files via its `--source-dir` option. See [O*NET database downloads](https://www.onetcenter.org/database.html) for the official source.
 
 ## How SkillBridge works
 
@@ -195,15 +195,15 @@ The importer supports downloaded CSV files via its \`--source-dir\` option. See 
 
 The skill gap between a requirement and an assessed skill is:
 
-\`\`\`text
+```text
 gap = max(0, required level - current level)
-\`\`\`
+```
 
-An **Unassessed** skill is distinguished from a skill explicitly rated \`0\`. The system uses local role requirements and recommends available courses based on recorded levels.
+An **Unassessed** skill is distinguished from a skill explicitly rated `0`. The system uses local role requirements and recommends available courses based on recorded levels.
 
 ### Career recommendations
 
-SkillBridge compares the employee's saved profile (confirmed skills, education, experience, and career interests) with ESCO occupations and their associated skills. The matching model uses the local \`all-MiniLM-L6-v2\` Sentence Transformer and cached ESCO vectors. These results are estimates rather than real job openings.
+SkillBridge compares the employee's saved profile (confirmed skills, education, experience, and career interests) with ESCO occupations and their associated skills. The matching model uses the local `all-MiniLM-L6-v2` Sentence Transformer and cached ESCO vectors. These results are estimates rather than real job openings.
 
 ### Live jobs
 
@@ -221,25 +221,25 @@ The backend normalizes and deduplicates listings, compares job titles and availa
 
 Copy the example file if you want to customize local environment settings:
 
-\`\`\`bash
+```bash
 cp .env.example .env
-\`\`\`
+```
 
-On Windows, you can copy the file through File Explorer or PowerShell (\`Copy-Item .env.example .env\`). Keep \`.env\` out of Git.
+On Windows, you can copy the file through File Explorer or PowerShell (`Copy-Item .env.example .env`). Keep `.env` out of Git.
 
 | Variable | Purpose |
 | --- | --- |
-| \`FRONTEND_ORIGIN\` | Exact permitted frontend origin; defaults to \`http://localhost:5173\` |
-| \`DATABASE_PATH\` | SQLite database location; defaults to \`backend/skill_gap.db\` |
-| \`SESSION_COOKIE_SECURE\` | Set \`true\` behind HTTPS; \`false\` for local HTTP |
-| \`SESSION_TTL_HOURS\` | Server-side session lifetime |
-| \`GREENHOUSE_BOARD_TOKENS\` | Comma-separated Greenhouse board identifiers |
-| \`LEVER_SITE_NAMES\` | Comma-separated Lever site identifiers |
-| \`VITE_API_PROXY_TARGET\` | Backend target for Vite development proxy |
-| \`VITE_DEV_HOST\` | Development server host |
-| \`APP_ENV\` | Use \`development\` to enable extra diagnostics |
+| `FRONTEND_ORIGIN` | Exact permitted frontend origin; defaults to `http://localhost:5173` |
+| `DATABASE_PATH` | SQLite database location; defaults to `backend/skill_gap.db` |
+| `SESSION_COOKIE_SECURE` | Set `true` behind HTTPS; `false` for local HTTP |
+| `SESSION_TTL_HOURS` | Server-side session lifetime |
+| `GREENHOUSE_BOARD_TOKENS` | Comma-separated Greenhouse board identifiers |
+| `LEVER_SITE_NAMES` | Comma-separated Lever site identifiers |
+| `VITE_API_PROXY_TARGET` | Backend target for Vite development proxy |
+| `VITE_DEV_HOST` | Development server host |
+| `APP_ENV` | Use `development` to enable extra diagnostics |
 
-The backend reads environment values from the project root and \`backend/.env\`. The frontend's Vite configuration reads development proxy settings from the project root. Production frontend API settings are handled separately through the build environment.
+The backend reads environment values from the project root and `backend/.env`. The frontend's Vite configuration reads development proxy settings from the project root. Production frontend API settings are handled separately through the build environment.
 
 ## Deployment on Render
 
@@ -248,12 +248,12 @@ The repository includes the files needed by the existing Render deployment:
 | Render service | Configuration |
 | --- | --- |
 | Backend | Python web service |
-| Backend build command | \`bash render-build.sh\` |
-| Backend start command | \`uvicorn main:app --host 0.0.0.0 --port $PORT\` |
+| Backend build command | `bash render-build.sh` |
+| Backend start command | `uvicorn main:app --host 0.0.0.0 --port $PORT` |
 | Frontend | Vite static site |
-| Frontend build | Install npm dependencies and run \`npm run build\` |
-| Frontend environment | \`VITE_API_BASE_URL\` must point to the HTTPS backend |
-| Backend environment | \`FRONTEND_ORIGIN\` must match the HTTPS frontend; \`SESSION_COOKIE_SECURE=true\` |
+| Frontend build | Install npm dependencies and run `npm run build` |
+| Frontend environment | `VITE_API_BASE_URL` must point to the HTTPS backend |
+| Backend environment | `FRONTEND_ORIGIN` must match the HTTPS frontend; `SESSION_COOKIE_SECURE=true` |
 
 The backend build script installs dependencies, downloads/imports ESCO data if required, computes its embeddings, and bundles the catalog into the deployed application. Its initial build may be resource-intensive.
 
@@ -265,43 +265,43 @@ Current deployment URLs (availability may change):
 - **Backend health:** https://skill-bridge-ytx2.onrender.com/api/health
 - **ESCO readiness:** https://skill-bridge-ytx2.onrender.com/api/catalog-status
 
-The FastAPI root path \`/\` is not a website page; use \`/api/health\` to check the backend.
+The FastAPI root path `/` is not a website page; use `/api/health` to check the backend.
 
 ## API endpoints
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
-| GET | \`/api/health\` | Backend health |
-| GET | \`/api/catalog-status\` | ESCO catalog readiness |
-| POST | \`/api/auth/register\` | Employee registration |
-| POST | \`/api/auth/login\` | Account login |
-| GET | \`/api/auth/me\` | Current session |
-| POST | \`/api/auth/logout\` | Logout |
-| GET / PUT | \`/api/profile\` | Saved employee profile |
-| POST | \`/api/resume/parse\` | Parse a PDF or DOCX résumé |
-| GET / PUT | \`/api/job-preferences\` | Employee job-search preferences |
-| GET | \`/api/career-recommendations\` | Authenticated ESCO recommendations |
-| GET | \`/api/jobs\` | Authenticated live job search |
-| GET | \`/api/my-analysis\` | Employee skill-gap analysis |
-| GET | \`/api/employees\` | HR admin employee list |
-| GET | \`/api/analysis\` | HR admin role comparison |
+| GET | `/api/health` | Backend health |
+| GET | `/api/catalog-status` | ESCO catalog readiness |
+| POST | `/api/auth/register` | Employee registration |
+| POST | `/api/auth/login` | Account login |
+| GET | `/api/auth/me` | Current session |
+| POST | `/api/auth/logout` | Logout |
+| GET / PUT | `/api/profile` | Saved employee profile |
+| POST | `/api/resume/parse` | Parse a PDF or DOCX résumé |
+| GET / PUT | `/api/job-preferences` | Employee job-search preferences |
+| GET | `/api/career-recommendations` | Authenticated ESCO recommendations |
+| GET | `/api/jobs` | Authenticated live job search |
+| GET | `/api/my-analysis` | Employee skill-gap analysis |
+| GET | `/api/employees` | HR admin employee list |
+| GET | `/api/analysis` | HR admin role comparison |
 
 Most endpoints require an authenticated session; some are restricted to employees or administrators.
 
 ## Testing
 
-With the backend environment activated, run from \`backend/\`:
+With the backend environment activated, run from `backend/`:
 
-\`\`\`bash
+```bash
 python -m pip install -r requirements-dev.txt
 python -m unittest discover -v
-\`\`\`
+```
 
-Build the frontend from \`frontend/\`:
+Build the frontend from `frontend/`:
 
-\`\`\`bash
+```bash
 npm run build
-\`\`\`
+```
 
 These checks validate the application code and frontend build; they do not independently verify that external job providers are responding in production.
 
@@ -309,13 +309,13 @@ These checks validate the application code and frontend build; they do not indep
 
 | Symptom | Check |
 | --- | --- |
-| Website cannot reach the API | Confirm FastAPI is running and the development proxy or \`VITE_API_BASE_URL\` points to the correct backend |
+| Website cannot reach the API | Confirm FastAPI is running and the development proxy or `VITE_API_BASE_URL` points to the correct backend |
 | Login fails on a hosted instance after restart | Check whether the SQLite database was lost on ephemeral storage |
-| Login cookie is rejected | Verify \`FRONTEND_ORIGIN\`, HTTPS, and \`SESSION_COOKIE_SECURE\` |
-| Career recommendations are unavailable | Run \`python setup_esco.py\` locally or verify \`/api/catalog-status\` after deployment |
+| Login cookie is rejected | Verify `FRONTEND_ORIGIN`, HTTPS, and `SESSION_COOKIE_SECURE` |
+| Career recommendations are unavailable | Run `python setup_esco.py` locally or verify `/api/catalog-status` after deployment |
 | Live jobs return no results | Check provider warnings and provider/role/filter counts; broaden role or location preferences |
 | Providers return errors | Inspect backend logs, upstream availability, and provider rate limits |
-| Backend root \`/\` returns 404 | This is expected; the API is served under \`/api\` |
+| Backend root `/` returns 404 | This is expected; the API is served under `/api` |
 
 ## Data sources and attribution
 
