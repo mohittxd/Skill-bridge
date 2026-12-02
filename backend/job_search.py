@@ -338,22 +338,24 @@ async def search_listings(
         jobs.append(job)
 
     relevant = []
+    normalized_queries = [_normalize_title(term) for term in search_queries]
     for job in jobs:
         text = f"{job['title']} {job['description']}"
         title_score, _ = title_match_score(job["title"], target_titles)
         matched_skills = extract_job_skills(text, skill_names)
-        normalized_queries = [_normalize_title(term) for term in search_queries]
-        direct_query = any(
-            query and query in _normalize_title(job["title"])
-            for query in normalized_queries
-        )
-        if title_score >= 50 or len(matched_skills) >= 3 or direct_query:
+        title = _normalize_title(job["title"])
+        direct_query = any(query and query in title for query in normalized_queries)
+        # Accept meaningful overlapping job-title terms, not just full title
+        # matches. Examples: "Python Engineer" / "Python Developer".
+        target_tokens = set().union(*(_title_tokens(t) for t in target_titles)) if target_titles else set()
+        role_overlap = bool(_title_tokens(job["title"]) & target_tokens)
+        if title_score >= 35 or len(matched_skills) >= 2 or direct_query or role_overlap:
             relevant.append(job)
 
-    _development_log("relevance", retrieved=len(jobs), relevant=len(relevant))
     cached = payload["cache_hits"] == payload["cache_total"]
     return {
         "total": len(relevant),
+        "provider_job_count": len(jobs),
         "jobs": relevant,
         "failed_queries": payload["provider_warnings"],
         "providers": payload["providers"],
@@ -495,7 +497,7 @@ def filter_jobs(
         india_eligible = job.get("location_eligible") is True
         preferred_is_india = _normalize_title(location) == "india"
         if location:
-            if preferred_is_india and job.get("location_eligible") is False and location_match is not True:
+            if job.get("location_eligible") is False:
                 continue
             if location_match is False:
                 if preferred_is_india and india_eligible:
@@ -635,10 +637,11 @@ def score_job(
         )
 
     location_match = _location_matches(location, str(job.get("location") or ""))
-    if job.get("work_mode") == "remote" and job.get("location_eligible") is True and location:
-        location_score = 100 if location_match is True or location.casefold() == "india" else None
-    else:
-        location_score = None if location_match is None else 100 if location_match else 0
+    location_score = (
+        100 if job.get("location") else None
+    ) if location.casefold() == "india" else (
+        None if location_match is None else 100 if location_match else 0
+    )
 
     other_scores: list[int] = []
     if employment_type != "any":
