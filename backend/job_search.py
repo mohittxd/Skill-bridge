@@ -347,7 +347,10 @@ async def search_listings(
             query and query in _normalize_title(job["title"])
             for query in normalized_queries
         )
-        if title_score >= 50 or len(matched_skills) >= 3 or direct_query:
+        # Jobs were already retrieved by role-specific provider queries. Some
+        # legitimate variants (e.g. "Python engineer" vs "Python developer")
+        # score below 50 on the title alone; do not silently discard them.
+        if title_score >= 35 or len(matched_skills) >= 2 or direct_query:
             relevant.append(job)
 
     cached = payload["cache_hits"] == payload["cache_total"]
