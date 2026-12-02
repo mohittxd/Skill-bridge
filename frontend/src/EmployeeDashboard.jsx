@@ -1571,6 +1571,17 @@ export default function EmployeeDashboard({
                 <div className="role-finder__empty">
                   <strong>No live listings were found for these preferences.</strong>
                   <span>Try a related role suggestion or adjust your search filters. No sample or generated vacancies are shown.</span>
+                  {Number(jobSearchData.provider_job_count) > 0 && (
+                    <span>
+                      {Number(jobSearchData.provider_job_count)} real vacancies were fetched from job providers;
+                      {Number(jobSearchData.role_match_count) === 0
+                        ? ' none matched the selected job titles or saved skills.'
+                        : ` ${Number(jobSearchData.role_match_count)} matched the selected roles, but ${Number(jobSearchData.filtered_out_count)} were removed by your location, experience, or other saved filters.`}
+                    </span>
+                  )}
+                  {Number(jobSearchData.provider_job_count) === 0 && (
+                    <span>No vacancies were returned by the available job feeds for this search.</span>
+                  )}
                   {jobSearchData.alternative_role_suggestions?.length > 0 && (
                     <div className="live-jobs__alternatives">
                       <strong>Related role searches</strong>
