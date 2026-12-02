@@ -625,7 +625,7 @@ export default function EmployeeDashboard({
     setJobLoading(true)
     setJobError('')
     const controller = new AbortController()
-    const timeout = setTimeout(() => controller.abort(), 45000)
+    const timeout = setTimeout(() => controller.abort(), 75000)
 
     async function loadLiveJobs() {
       try {
