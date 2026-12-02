@@ -338,24 +338,24 @@ async def search_listings(
         jobs.append(job)
 
     relevant = []
+    normalized_queries = [_normalize_title(term) for term in search_queries]
     for job in jobs:
         text = f"{job['title']} {job['description']}"
         title_score, _ = title_match_score(job["title"], target_titles)
         matched_skills = extract_job_skills(text, skill_names)
-        normalized_queries = [_normalize_title(term) for term in search_queries]
-        direct_query = any(
-            query and query in _normalize_title(job["title"])
-            for query in normalized_queries
-        )
-        # Jobs were already retrieved by role-specific provider queries. Some
-        # legitimate variants (e.g. "Python engineer" vs "Python developer")
-        # score below 50 on the title alone; do not silently discard them.
-        if title_score >= 35 or len(matched_skills) >= 2 or direct_query:
+        title = _normalize_title(job["title"])
+        direct_query = any(query and query in title for query in normalized_queries)
+        # Accept meaningful overlapping job-title terms, not just full title
+        # matches. Examples: "Python Engineer" / "Python Developer".
+        target_tokens = set().union(*(_title_tokens(t) for t in target_titles)) if target_titles else set()
+        role_overlap = bool(_title_tokens(job["title"]) & target_tokens)
+        if title_score >= 35 or len(matched_skills) >= 2 or direct_query or role_overlap:
             relevant.append(job)
 
     cached = payload["cache_hits"] == payload["cache_total"]
     return {
         "total": len(relevant),
+        "provider_job_count": len(jobs),
         "jobs": relevant,
         "failed_queries": payload["provider_warnings"],
         "providers": payload["providers"],
