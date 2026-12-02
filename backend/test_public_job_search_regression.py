@@ -14,7 +14,7 @@ class PublicJobSearchRegression(unittest.TestCase):
             "locationRestrictions": [],
             "timezoneRestrictions": [],
         })
-        self.assertIs(job["location_eligible"], True)
+        self.assertIsNone(job["location_eligible"])
 
     def test_india_country_code(self):
         job = public_job_providers._himalayas_job({
@@ -22,6 +22,15 @@ class PublicJobSearchRegression(unittest.TestCase):
             "applicationLink": "https://example.org/jobs/1",
             "guid": "1",
             "locationRestrictions": ["IN"],
+        })
+        self.assertIs(job["location_eligible"], True)
+
+    def test_global_restriction_allows_india(self):
+        job = public_job_providers._himalayas_job({
+            "title": "Software Engineer",
+            "applicationLink": "https://example.org/jobs/2",
+            "guid": "2",
+            "locationRestrictions": ["Worldwide"],
         })
         self.assertIs(job["location_eligible"], True)
 
