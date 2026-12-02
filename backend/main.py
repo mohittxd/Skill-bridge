@@ -357,6 +357,42 @@ def health() -> dict[str, str]:
     return {"status": "healthy", "service": "SkillBridge"}
 
 
+@app.get("/api/catalog-status")
+def catalog_status() -> dict[str, object]:
+    """Non-sensitive readiness check for the bundled ESCO dataset."""
+    with database_connection() as connection:
+        metadata = {
+            str(row["key"]): str(row["value"])
+            for row in connection.execute("SELECT key, value FROM esco_catalog_metadata")
+        }
+        counts = {
+            "occupations": connection.execute(
+                "SELECT COUNT(*) FROM esco_occupations"
+            ).fetchone()[0],
+            "skills": connection.execute(
+                "SELECT COUNT(*) FROM esco_skills"
+            ).fetchone()[0],
+            "relations": connection.execute(
+                "SELECT COUNT(*) FROM esco_occupation_skill_relations"
+            ).fetchone()[0],
+            "embeddings": connection.execute(
+                "SELECT COUNT(*) FROM esco_concept_embeddings WHERE model_name = ?",
+                (career_recommendations.MODEL_NAME,),
+            ).fetchone()[0],
+        }
+    ready = (
+        all(counts.values())
+        and counts["embeddings"] >= counts["occupations"] + counts["skills"]
+        and metadata.get("embeddings_ready") == "true"
+        and metadata.get("embedding_model") == career_recommendations.MODEL_NAME
+    )
+    return {
+        "ready": bool(ready),
+        "version": metadata.get("version"),
+        "counts": counts,
+    }
+
+
 def seed_bundled_esco_catalog() -> None:
     """Restore the build-time ESCO catalog into the runtime SQLite DB.
 
