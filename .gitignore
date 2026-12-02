@@ -31,3 +31,25 @@ frontend/dist/
 !.env.example
 *.pem
 *.key
+
+# Generated runtime databases and SQLite sidecar files (any directory)
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Generated Python and frontend artifacts
+*.egg-info/
+build/
+dist/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+*.log
+
+# Local caches and sample downloads
+.cache/
