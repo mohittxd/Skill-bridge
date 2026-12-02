@@ -353,7 +353,13 @@ def _himalayas_job(item: dict[str, Any]) -> dict[str, Any] | None:
     zones = zones if isinstance(zones, list) else []
     india_eligible: bool | None
     if restrictions:
-        india_eligible = any("india" in str(value).casefold() for value in restrictions)
+        # Explicit country codes and location labels only. Missing restrictions
+        # do not prove a job is open to applicants in India.
+        india_eligible = any(
+            _text(value).strip().casefold() in {"in", "india", "worldwide", "global", "anywhere"}
+            or "india" in _text(value).casefold()
+            for value in restrictions
+        )
     elif zones:
         india_eligible = any(_india_timezone(value) for value in zones)
     else:
@@ -704,6 +710,12 @@ async def fetch_public_listings(
     for provider, result in zip(("Himalayas", "Greenhouse", "Lever"), results):
         if isinstance(result, ProviderError):
             warnings.append(_warnings(result, provider))
+            continue
+        if isinstance(result, asyncio.CancelledError):
+            raise result
+        if isinstance(result, Exception):
+            _LOGGER.warning("Public job provider %s failed: %s", provider, type(result).__name__)
+            warnings.append({"provider": provider, "error": "The provider could not be processed."})
             continue
         if isinstance(result, BaseException):
             raise result

@@ -459,7 +459,7 @@ def _location_matches(preferred: str, listing: str) -> Optional[bool]:
     if wanted in found or found in wanted:
         return True
     if wanted == "india":
-        return "india" in found
+        return "india" in found or public_job_providers._india_eligible(found)
     return False
 
 
